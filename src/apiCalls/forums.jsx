@@ -29,7 +29,7 @@ const GetForums = async () => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -57,7 +57,7 @@ const ExploreForums = async () => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -85,7 +85,7 @@ const GetRecommendedForums = async () => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -113,7 +113,7 @@ const GetTopContributors = async () => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -152,13 +152,27 @@ const CreateForum = async (data) => {
     }
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
       text: err?.response?.data?.message || err.message,
     });
     throw err;
+  }
+};
+
+/**
+ * Get the list of forum IDs the current user has joined
+ * @returns {Promise} - { forum_ids: number[] }
+ */
+const GetMyMemberships = async () => {
+  const url = `${apiUrl}/forums/my-memberships`;
+  try {
+    const response = await axios.get(url, { headers: getAuthHeader() });
+    return response;
+  } catch {
+    return { data: { forum_ids: [] } };
   }
 };
 
@@ -188,7 +202,7 @@ const JoinForum = async (forumId) => {
     }
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -227,13 +241,42 @@ const CreateThread = async (forumId, data) => {
     }
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
       text: err?.response?.data?.message || err.message,
     });
     throw err;
+  }
+};
+
+/**
+ * Get all threads in a forum
+ * @param {number} forumId - Forum ID
+ * @returns {Promise} - List of threads
+ */
+const GetForumThreads = async (forumId) => {
+  const MySwal = withReactContent(Swal);
+  const url = `${apiUrl}/forums/${forumId}/threads`;
+
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json;charset=UTF-8",
+        ...getAuthHeader(),
+      },
+    });
+    return response;
+  } catch (err) {
+    //console.log(err);
+    MySwal.fire({
+      title: err?.response?.data?.status || "Error",
+      icon: "error",
+      text: err?.response?.data?.message || err.message,
+    });
+    return null;
   }
 };
 
@@ -256,7 +299,7 @@ const GetThread = async (threadId) => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -285,7 +328,7 @@ const GetMessages = async (threadId) => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -329,7 +372,7 @@ const SendMessage = async (threadId, data) => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -358,7 +401,7 @@ const LikeMessage = async (messageId) => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -373,9 +416,11 @@ export {
   ExploreForums,
   GetRecommendedForums,
   GetTopContributors,
+  GetMyMemberships,
   CreateForum,
   JoinForum,
   CreateThread,
+  GetForumThreads,
   GetThread,
   GetMessages,
   SendMessage,

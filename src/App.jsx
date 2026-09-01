@@ -12,6 +12,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import ProfileOverview from "./pages/profileOverview";
 import ResetPassword from "./pages/authentication/ResetPassword";
 import UpcomingEvents from "./pages/upcomingEvents";
+import ProposeEvent from "./pages/ProposeEvent";
 import Resources from "./pages/Resources";
 // import Resources from "./pages/Resources";
 import Forums from "./pages/Forums";
@@ -52,18 +53,19 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="resources" element={<Resources />}>
               <Route index element={<ResourceLevels />} />
-              <Route path="resources/:level" element={<ResourceFiles />} />
-              <Route path="/resources/addResource" element={<AddResource />} />
+              <Route path="addResource" element={<AddResource />} />
+              <Route path=":level" element={<ResourceFiles />} />
             </Route>
             <Route path="forums" element={<Forums />}>
               <Route index element={<ForumHome />} />
-              <Route path="/forums/forumPost" element={<ForumPost />} />
-              <Route path="/forums/response" element={<ForumResponse />} />
-              <Route path="/forums/topic/:topic" element={<ForumTopic />} />
+              <Route path="forumPost" element={<ForumPost />} />
+              <Route path="response/:threadId" element={<ForumResponse />} />
+              <Route path="topic/:topic" element={<ForumTopic />} />
             </Route>
             <Route path="mentor-program" element={<MentorProgram />} />
             <Route path="my-mentor" element={<MyMentor />} />
             <Route path="upcoming-events" element={<UpcomingEvents />} />
+            <Route path="upcoming-events/propose" element={<ProposeEvent />} />
             <Route path="profile-overview" element={<ProfileOverview />} />
           </Route>
         </Routes>

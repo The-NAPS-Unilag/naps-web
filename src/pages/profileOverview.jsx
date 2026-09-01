@@ -42,7 +42,7 @@ const ProfileOverview = () => {
   const handleOpen = () => {
     setOpen(true);
   };
-  console.log(user);
+  //console.log(user);
   const [details, setDetails] = useState({});
   // File validation and preview logic
   const [imagePreview, setImagePreview] = useState(
@@ -54,11 +54,15 @@ const ProfileOverview = () => {
     setDetails(user || {});
   }, [user]);
 
+  useEffect(() => {
+    setImagePreview(details?.profile_picture || null);
+  }, [details]);
+
   const handleSave = async () => {
     setUser(details);
     let valid = false;
     handleOpen();
-    console.log(details);
+    //console.log(details);
 
     const formData = new FormData();
     formData.append("current_level", details.current_level);
@@ -66,7 +70,7 @@ const ProfileOverview = () => {
     formData.append("bio", details.bio);
     const updateResponse = await UsersUpdate(user?.id, formData);
 
-    console.log(updateResponse);
+    //console.log(updateResponse);
     if (updateResponse.status === 200) {
       valid = true;
     }
@@ -78,7 +82,7 @@ const ProfileOverview = () => {
       }
     }
     handleClose();
-    console.log("created");
+    //console.log("created");
   };
 
   const handleImageChange = (e) => {
@@ -144,11 +148,11 @@ const ProfileOverview = () => {
 
   return (
     <div>
-      <p className="text-[36px] font-GeneralSans-Semibold text-[#BB4259]">
+      <p className="text-2xl md:text-[36px] font-GeneralSans-Semibold text-[#BB4259]">
         Profile Overview
       </p>
-      <div className="w-full flex flex-col items-center">
-        <div className="max-w-[450px] w-[450px]">
+      <div className="w-full flex flex-col items-center px-0">
+        <div className="w-full max-w-[450px]">
           <div>
             <div className="flex justify-between items-center space-y-2 mt-8">
               <p className="font-GeneralSans-Medium mb-2">Personal Details</p>

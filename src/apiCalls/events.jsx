@@ -30,7 +30,7 @@ const GetEvents = async () => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -66,7 +66,7 @@ const GetUserRsvps = async () => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     return null;
   }
 };
@@ -90,7 +90,7 @@ const GetEventById = async (eventId) => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -118,7 +118,7 @@ const GetEventsByType = async (eventType) => {
     });
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -157,7 +157,7 @@ const RSVPEvent = async (eventId) => {
     }
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -197,7 +197,35 @@ const CancelRSVP = async (eventId) => {
     }
     return response;
   } catch (err) {
-    console.log(err);
+    //console.log(err);
+    MySwal.fire({
+      title: err?.response?.data?.status || "Error",
+      icon: "error",
+      text: err?.response?.data?.message || err.message,
+    });
+    throw err;
+  }
+};
+
+/**
+ * Propose a new event (goes to admin for approval)
+ * @param {FormData} formData - Event form data including optional image file
+ * @returns {Promise}
+ */
+const CreateEvent = async (formData) => {
+  const MySwal = withReactContent(Swal);
+  const url = `${apiUrl}/events/`;
+
+  try {
+    const response = await axios.post(url, formData, {
+      headers: {
+        ...getAuthHeader(),
+        // Let axios set Content-Type automatically for FormData (includes boundary)
+      },
+    });
+    return response;
+  } catch (err) {
+    //console.log(err);
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
@@ -214,4 +242,5 @@ export {
   GetUserRsvps,
   RSVPEvent,
   CancelRSVP,
+  CreateEvent,
 };
