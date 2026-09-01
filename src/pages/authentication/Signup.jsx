@@ -16,7 +16,7 @@ const Signup = () => {
     password: "",
     matricNo: "",
     level: "",
-    duesImage: null
+    duesImage: null,
   });
 
   // const handleLogin = () => {
@@ -27,7 +27,7 @@ const Signup = () => {
   return (
     <div className="w-full h-full place-items-center bg-white font-GeneralSans">
       <Navbar />
-      <div className="relative m-4 w-full max-w-full px-4 sm:w-[500px] sm:max-w-[500px] text-text_grey">
+      <div className=" m-4 w-full max-w-full px-4 sm:w-[500px] sm:max-w-[500px] text-text_grey">
         {step === 1 ? (
           <PersonalDetails
             details={details}

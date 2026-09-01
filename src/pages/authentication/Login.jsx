@@ -50,7 +50,7 @@ const Login = () => {
 
     const loginResponse = await UsersLogin(
       details.username.toLowerCase(),
-      details.password
+      details.password,
     );
     console.log(loginResponse);
     if (loginResponse.status === 200) {
@@ -75,7 +75,7 @@ const Login = () => {
   const isFormValid = details.username && details.password;
 
   return (
-    <div className="w-full h-full place-items-center pt-4 bg-white font-GeneralSans">
+    <div className="w-full h-full place-items-center bg-white font-GeneralSans">
       <Navbar />
       <div className="relative m-4 w-full max-w-full px-4 sm:w-[500px] sm:max-w-[500px] text-text_grey">
         <div>
@@ -120,8 +120,9 @@ const Login = () => {
                   }
                   id="password"
                   placeholder="Password"
-                  className={`${errors.password ? "border border-red-500" : ""
-                    }`}
+                  className={`${
+                    errors.password ? "border border-red-500" : ""
+                  }`}
                 />
                 <div
                   onClick={togglePasswordVisibility}

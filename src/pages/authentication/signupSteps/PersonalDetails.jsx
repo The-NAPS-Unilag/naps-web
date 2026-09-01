@@ -21,14 +21,14 @@ const PersonalDetails = ({ details, setDetails, setStep }) => {
     uppercase: /[A-Z]/.test(details.password),
     lowercase: /[a-z]/.test(details.password),
     number: /[0-9]/.test(details.password),
-    specialChar: /[!@#$%^&*(),.?":{}|<>]/.test(details.password)
+    specialChar: /[!@#$%^&*(),.?":{}|<>]/.test(details.password),
   };
 
   const isPasswordValid = Object.values(validations).every(Boolean);
   const isFormValid = details.name && details.email && isPasswordValid;
 
   return (
-    <div>
+    <div className="py-4">
       <p className="text-[36px] font-GeneralSans-Semibold text-[#282828]">
         Get Started
       </p>
