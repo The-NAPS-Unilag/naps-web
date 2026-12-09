@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -25,7 +24,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Edit2Icon, Eye, EyeClosed, Save } from "lucide-react";
 import ImageSelector from "../../../components/ImageSelector";
-import { useAuth } from "../../../context/AuthContext";
 import Backdrop from "@mui/material/Backdrop";
 import CircularProgress from "@mui/material/CircularProgress";
 import { UsersCreate } from "../../../apiCalls/user";
@@ -35,7 +33,6 @@ const ReviewDetails = ({ details, setDetails }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [editVerification, setEditVerification] = useState(false);
   const [editPersonal, setEditPersonal] = useState(false);
-  const { login } = useAuth();
   const [open, setOpen] = useState(false);
   const handleClose = () => {
     setOpen(false);
@@ -51,19 +48,22 @@ const ReviewDetails = ({ details, setDetails }) => {
   const handleCreateAccount = async () => {
     handleOpen();
 
+    const [firstname, ...rest] = details.name.trim().split(/\s+/);
+    const email = details.email.trim().toLowerCase();
     const signupResponse = await UsersCreate({
-      firstname: details.name.split(" ")[0],
-      lastname: details.name.split(" ")[1] || "",
-      email: details.email.toLowerCase(),
+      firstname,
+      lastname: rest.join(" "),
+      email,
       current_level: details.level,
-      matric_no: details.matricNo,
+      matric_no: details.matricNo.trim(),
       password: details.password,
     });
     handleClose();
 
     if (signupResponse?.status === 201 || signupResponse?.status === 200) {
-      login(signupResponse.data);
-      navigate(`/verifyAccount?fm=su&email=${details.email}`);
+      // Signup returns the new user but no token; the student logs in after
+      // confirming their email.
+      navigate(`/verifyAccount?fm=su&email=${encodeURIComponent(email)}`);
     }
   };
 

@@ -19,6 +19,7 @@ import { GetEvents } from '../../apiCalls/events'
 import { GetResourcesByLevel } from '../../apiCalls/resources'
 import { GetMyMentorships } from '../../apiCalls/mentorship'
 import { GetForums } from '../../apiCalls/forums'
+import { parseServerDate, parseLocalDate, eventStart, isUpcoming } from '@/lib/dates'
 
 
 
@@ -32,10 +33,10 @@ function Dashboard() {
 
     const formatTimeAgo = (dateStr) => {
         if (!dateStr) return ''
-        const date = new Date(dateStr)
-        if (Number.isNaN(date.getTime())) return ''
+        const date = parseServerDate(dateStr)
+        if (!date) return ''
         const diffMs = Date.now() - date.getTime()
-        const diffSec = Math.floor(diffMs / 1000)
+        const diffSec = Math.max(0, Math.floor(diffMs / 1000))
         if (diffSec < 60) return `${diffSec} second${diffSec === 1 ? '' : 's'} ago`
         const diffMin = Math.floor(diffSec / 60)
         if (diffMin < 60) return `${diffMin} minute${diffMin === 1 ? '' : 's'} ago`
@@ -47,8 +48,8 @@ function Dashboard() {
 
     const formatEventTime = (dateStr, timeStr) => {
         if (!dateStr) return 'TBD'
-        const date = new Date(`${dateStr}T${timeStr || '00:00:00'}`)
-        if (Number.isNaN(date.getTime())) return 'TBD'
+        const date = parseLocalDate(dateStr, timeStr)
+        if (!date) return 'TBD'
         return date.toLocaleString('en-US', {
             month: 'short',
             day: 'numeric',
@@ -78,11 +79,10 @@ function Dashboard() {
                 return
             }
             const events = Array.isArray(response.data) ? response.data : []
-            const sorted = [...events].sort((a, b) => {
-                const aDate = new Date(`${a.date}T${a.time || '00:00:00'}`)
-                const bDate = new Date(`${b.date}T${b.time || '00:00:00'}`)
-                return aDate - bDate
-            })
+            // The API returns past events too; only show what's still ahead.
+            const sorted = events
+                .filter((e) => isUpcoming(e))
+                .sort((a, b) => eventStart(a) - eventStart(b))
             setUpcomingEvents(sorted.slice(0, 2))
         }
         fetchEvents()
@@ -98,8 +98,8 @@ function Dashboard() {
             }
             const resources = Array.isArray(response.data) ? response.data : []
             const sorted = [...resources].sort((a, b) => {
-                const aDate = new Date(a.created_at || 0)
-                const bDate = new Date(b.created_at || 0)
+                const aDate = parseServerDate(a.created_at) || new Date(0)
+                const bDate = parseServerDate(b.created_at) || new Date(0)
                 return bDate - aDate
             })
             setRecentResources(sorted.slice(0, 2))
@@ -180,7 +180,7 @@ function Dashboard() {
                                     upcomingEvents.map((event) => (
                                         <DashboardEvents
                                             key={event.id}
-                                            calendarNo={event?.date ? new Date(event.date).getDate() : '--'}
+                                            calendarNo={parseLocalDate(event?.date)?.getDate() ?? '--'}
                                             calendarDetails={event.name}
                                             time={formatEventTime(event.date, event.time)}
                                             borderColour={'border-[#662C91]'}

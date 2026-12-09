@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { Heart, MessageCircle, Eye } from 'lucide-react'
 
 function getInitials(name) {

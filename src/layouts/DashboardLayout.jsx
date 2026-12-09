@@ -7,8 +7,11 @@ export default function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // h-dvh tracks the visible viewport on mobile Safari/Chrome, so the bottom
+  // of <main> isn't hidden behind the browser toolbar. h-screen is the
+  // fallback for browsers without dvh units.
   return (
-    <div className="flex flex-col h-screen w-full bg-gray-50">
+    <div className="flex flex-col h-screen h-dvh w-full bg-gray-50">
       <DashboardNav onMenuClick={() => setMobileOpen(true)} />
       <div className="flex flex-1 w-full h-full overflow-hidden">
         <Sidebar

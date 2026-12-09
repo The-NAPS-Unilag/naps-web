@@ -1,17 +1,39 @@
 import { io } from "socket.io-client";
 
-const SOCKET_URL = import.meta.env.VITE_APP_SOCKET_URL || 
-  (import.meta.env.VITE_APP_NAPS_URL ? import.meta.env.VITE_APP_NAPS_URL.replace('/api', '') : "");
+/**
+ * Socket.IO lives at the API origin, without the /api path.
+ * "https://api.example.com/api" -> "https://api.example.com".
+ * Only a trailing "/api" is removed, so hosts that contain "api" survive.
+ * A relative API URL ("/api") means same origin, which io() expresses as "".
+ */
+export function deriveSocketUrl(socketUrl, apiUrl) {
+  if (socketUrl) return socketUrl.replace(/\/+$/, "");
+  if (!apiUrl || apiUrl.startsWith("/")) return "";
+  return apiUrl.replace(/\/+$/, "").replace(/\/api$/, "");
+}
+
+const SOCKET_URL = deriveSocketUrl(
+  import.meta.env.VITE_APP_SOCKET_URL,
+  import.meta.env.VITE_APP_NAPS_URL
+);
 
 class SocketService {
   constructor() {
     this.socket = null;
     this.connected = false;
     this.listeners = {};
+    // Thread rooms this client wants to be in: threadId -> userId.
+    // Re-joined on every (re)connect, because the server forgets rooms when
+    // a connection drops and the first join usually happens before the
+    // socket has finished connecting.
+    this.rooms = new Map();
   }
 
   connect() {
-    if (this.socket?.connected) {
+    // Reuse a socket that is connected *or still connecting*. Creating a new
+    // one while the first is connecting leaks connections (StrictMode, fast
+    // navigation) whose listeners never fire.
+    if (this.socket) {
       return this.socket;
     }
 
@@ -24,12 +46,13 @@ class SocketService {
       });
 
       this.socket.on("connect", () => {
-        //console.log("Socket connected:", this.socket.id);
         this.connected = true;
+        for (const [threadId, userId] of this.rooms) {
+          this.socket.emit("join_thread", { thread_id: threadId, user_id: userId });
+        }
       });
 
-      this.socket.on("disconnect", (reason) => {
-        //console.log("Socket disconnected:", reason);
+      this.socket.on("disconnect", () => {
         this.connected = false;
       });
 
@@ -46,6 +69,7 @@ class SocketService {
   }
 
   disconnect() {
+    this.rooms.clear();
     if (this.socket) {
       this.socket.disconnect();
       this.socket = null;
@@ -63,6 +87,8 @@ class SocketService {
    * @param {number} userId - Current user ID
    */
   joinThread(threadId, userId) {
+    this.rooms.set(threadId, userId);
+    // If not connected yet, the "connect" handler joins for us.
     if (this.socket?.connected) {
       this.socket.emit("join_thread", {
         thread_id: threadId,
@@ -77,6 +103,7 @@ class SocketService {
    * @param {number} userId - Current user ID
    */
   leaveThread(threadId, userId) {
+    this.rooms.delete(threadId);
     if (this.socket?.connected) {
       this.socket.emit("leave_thread", {
         thread_id: threadId,

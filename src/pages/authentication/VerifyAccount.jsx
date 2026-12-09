@@ -4,7 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
-import { UsersConfirmEmail, UsersResendOTP } from "../../apiCalls/user";
+import {
+  UsersConfirmEmail,
+  UsersResendOTP,
+  UsersForgotPassword,
+} from "../../apiCalls/user";
 import Backdrop from "@mui/material/Backdrop";
 import CircularProgress from "@mui/material/CircularProgress";
 
@@ -45,49 +49,47 @@ const VerifyAccount = () => {
   }, [location.search]);
 
   const handleSend = async () => {
-    let valid = false;
-    const newErrors = { otp: "" };
+    const otp = details.otp.trim();
+    setErrors({ otp: "" });
+
+    // Password reset: the code is checked by /users/reset-password together
+    // with the new password. Calling /users/confirm here would use it up.
+    if (from === "fp") {
+      navigate(`/resetPassword?email=${encodeURIComponent(userEmail)}`, {
+        state: { otp },
+      });
+      return;
+    }
+
     handleOpen();
-
-    const verifyResponse = await UsersConfirmEmail(
-      userEmail.toLowerCase(),
-      details.otp
-    );
+    const verifyResponse = await UsersConfirmEmail(userEmail.toLowerCase(), otp);
     handleClose();
-    //console.log(verifyResponse);
-    if (verifyResponse?.status === 200) {
-      valid = true;
+
+    if (verifyResponse?.status !== 200) {
+      setErrors({
+        otp: verifyResponse?.data?.message || "That code didn't work. Try again.",
+      });
+      return;
     }
 
-    setErrors(newErrors);
-
-    // if (!details.otp) {
-    //   newErrors.otp = "This is a wrong code";
-    //   valid = false;
-    //   setTrialsLeft((prev) => Math.max(prev - 1, 0));
-    // }
-
-    setErrors(newErrors);
-
-    if (valid) {
-      if (from === "fp") {
-        navigate(`/resetPassword?email=${userEmail}`);
-      } else if (from === "su") {
-        navigate("/dashboard");
-      } else {
-        navigate("/login");
-      }
-    }
+    // Signup gives no token, so confirmed students go to login either way.
+    MySwal.fire({
+      title: "Email confirmed",
+      icon: "success",
+      text: "You can now log in.",
+    });
+    navigate("/login");
   };
 
   const resendOTP = async () => {
     handleOpen();
-    // let valid = false;
-
-    const resendResponse = await UsersResendOTP(userEmail.toLowerCase());
+    // A reset code and a sign-up code are different codes on the server.
+    const resendResponse =
+      from === "fp"
+        ? await UsersForgotPassword(userEmail.toLowerCase())
+        : await UsersResendOTP(userEmail.toLowerCase());
     handleClose();
-    //console.log(resendResponse);
-    if (resendResponse.status === 200) {
+    if (resendResponse?.status === 200) {
       setTrialsLeft((prev) => Math.max(prev - 1, 0));
 
       MySwal.fire({
@@ -109,15 +111,19 @@ const VerifyAccount = () => {
           </p>
           <div className="mt-8">
             <div className="space-y-2 mb-3">
-              <Label htmlFor="email" className="font-GeneralSans-Medium">
+              <Label htmlFor="otp" className="font-GeneralSans-Medium">
                 Enter the 6 Digit OTP sent to {userEmail}
               </Label>
               <Input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
                 id="otp"
                 value={details.otp}
                 onChange={(e) =>
-                  setDetails({ ...details, otp: e.target.value })
+                  setDetails({ ...details, otp: e.target.value.replace(/\D/g, "") })
                 }
                 placeholder="Enter OTP"
                 className={`${errors.otp ? "border border-red-500" : ""}`}

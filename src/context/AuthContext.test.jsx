@@ -1,4 +1,4 @@
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import AuthProvider, { useAuth } from './AuthContext';
@@ -61,6 +61,19 @@ describe('AuthContext', () => {
     );
     expect(screen.getByTestId('user')).toHaveTextContent('Stored User');
     expect(screen.getByTestId('token')).toHaveTextContent('stored-token');
+  });
+
+  it('survives a corrupt stored user instead of white-screening', async () => {
+    localStorage.setItem('user', 'undefined');
+    localStorage.setItem('accessToken', 'stored-token');
+
+    renderWithAuth();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('loading')).toHaveTextContent('false')
+    );
+    expect(screen.getByTestId('token')).toHaveTextContent('stored-token');
+    expect(localStorage.getItem('user')).toBeNull();
   });
 
   it('login() sets user and token in state and localStorage', async () => {

@@ -48,7 +48,7 @@ const UsersCreate = async (data) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -96,7 +96,7 @@ const UsersConfirmEmail = async (email, otp) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -109,6 +109,7 @@ const UsersConfirmEmail = async (email, otp) => {
       }
       return err.message;
     });
+    return err.response ?? null;
   }
 };
 
@@ -143,7 +144,7 @@ const UsersResendOTP = async (email) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -155,6 +156,7 @@ const UsersResendOTP = async (email) => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 
@@ -190,7 +192,7 @@ const UsersLogin = async (email, password) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -238,7 +240,7 @@ const UsersLoginMatric = async (matric_no, password) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -285,7 +287,7 @@ const UsersForgotPassword = async (email) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -297,6 +299,7 @@ const UsersForgotPassword = async (email) => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 
@@ -333,7 +336,7 @@ const UsersResetPassword = async (email, otp, new_password) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -345,6 +348,7 @@ const UsersResetPassword = async (email, otp, new_password) => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 
@@ -388,7 +392,7 @@ const UsersUpdate = async (id, data) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -400,6 +404,7 @@ const UsersUpdate = async (id, data) => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 
@@ -421,7 +426,7 @@ const UsersGetMe = async () => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -433,6 +438,7 @@ const UsersGetMe = async () => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 
@@ -474,7 +480,7 @@ const UsersGets = async () => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -486,6 +492,7 @@ const UsersGets = async () => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 
@@ -509,7 +516,7 @@ const UsersDelete = async (user_id) => {
     MySwal.fire({
       title: err?.response?.data?.status || "Error",
       icon: "error",
-      text: err?.response?.data?.message || err.message,
+      text: err?.response?.data?.message || err?.response?.data?.msg || err.message,
     }).then(() => {
       if (err?.response?.data?.message === "Expired Access") {
         window.location.replace("/");
@@ -521,6 +528,7 @@ const UsersDelete = async (user_id) => {
         window.location.replace("/");
       }
     });
+    return err.response ?? null;
   }
 };
 

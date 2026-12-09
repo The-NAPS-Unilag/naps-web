@@ -18,7 +18,7 @@ vi.mock('socket.io-client', () => ({
 }));
 
 import { io } from 'socket.io-client';
-import socketService from './socketService';
+import socketService, { deriveSocketUrl } from './socketService';
 
 // Reset service and socket before every test so tests are isolated
 beforeEach(() => {
@@ -27,6 +27,7 @@ beforeEach(() => {
   // Reset internal service state
   socketService.socket = null;
   socketService.connected = false;
+  socketService.rooms.clear();
   vi.clearAllMocks();
 });
 
@@ -229,6 +230,55 @@ describe('SocketService', () => {
     it('does nothing when socket is null', () => {
       socketService.removeAllListeners(); // socket is null from beforeEach
       expect(mockSocket.removeAllListeners).not.toHaveBeenCalled();
+    });
+  });
+
+  // ---- reconnect / join timing ----
+  describe('joining before the socket is connected', () => {
+    it('joins queued threads when the connect event fires', () => {
+      mockSocket.connected = false;
+      socketService.connect();
+      socketService.joinThread(42, 7);
+      expect(mockSocket.emit).not.toHaveBeenCalled();
+
+      mockSocket.connected = true;
+      const [, onConnect] = mockSocket.on.mock.calls.find(([e]) => e === 'connect');
+      onConnect();
+      expect(mockSocket.emit).toHaveBeenCalledWith('join_thread', { thread_id: 42, user_id: 7 });
+    });
+
+    it('re-joins after a reconnect but not after leaving', () => {
+      socketService.connect();
+      socketService.joinThread(1, 7);
+      socketService.joinThread(2, 7);
+      socketService.leaveThread(1, 7);
+      mockSocket.emit.mockClear();
+
+      const [, onConnect] = mockSocket.on.mock.calls.find(([e]) => e === 'connect');
+      onConnect();
+      expect(mockSocket.emit).toHaveBeenCalledTimes(1);
+      expect(mockSocket.emit).toHaveBeenCalledWith('join_thread', { thread_id: 2, user_id: 7 });
+    });
+
+    it('reuses a socket that is still connecting', () => {
+      mockSocket.connected = false;
+      socketService.connect();
+      socketService.connect();
+      expect(io).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deriveSocketUrl()', () => {
+    it('prefers the explicit socket URL', () => {
+      expect(deriveSocketUrl('https://ws.example.com/', 'https://x.com/api')).toBe('https://ws.example.com');
+    });
+    it('strips only a trailing /api', () => {
+      expect(deriveSocketUrl(undefined, 'https://api.example.com/api')).toBe('https://api.example.com');
+      expect(deriveSocketUrl(undefined, 'https://api.example.com/api/')).toBe('https://api.example.com');
+    });
+    it('uses the same origin for relative or missing API URLs', () => {
+      expect(deriveSocketUrl(undefined, '/api')).toBe('');
+      expect(deriveSocketUrl(undefined, undefined)).toBe('');
     });
   });
 });

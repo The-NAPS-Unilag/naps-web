@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UploadIcon, X, RefreshCw } from "lucide-react";
@@ -10,13 +9,15 @@ export default function DocumentSelector({
   file,
   setFile,
   isUploading,
-  setIsUploading,
   uploadProgress,
   setUploadProgress,
 }) {
   const [error, setError] = useState("");
 
-  const MAX_SIZE_MB = 5;
+  // The API caps the whole request at 5 MB, form fields included, so keep the
+  // file itself a little under that.
+  const MAX_SIZE_MB = 4.5;
+  const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx", "ppt", "pptx"];
   const ACCEPTED_TYPES = [
     "application/pdf",
     "application/msword",
@@ -25,17 +26,23 @@ export default function DocumentSelector({
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   ];
 
-  //   const MySwal = withReactContent(Swal);
+  // Some Android and Windows setups report an empty or generic MIME type for
+  // Office files, so fall back to the file extension.
+  const isAccepted = (file) => {
+    if (ACCEPTED_TYPES.includes(file.type)) return true;
+    const ext = file.name?.split(".").pop()?.toLowerCase();
+    return ACCEPTED_EXTENSIONS.includes(ext);
+  };
 
   const handleDrop = (e) => {
     e.preventDefault();
     setError("");
 
     const files = Array.from(e.dataTransfer.files);
-    const docFile = files.find((file) => ACCEPTED_TYPES.includes(file.type));
+    const docFile = files.find(isAccepted);
 
     if (!docFile) {
-      setError("Only PDF, DOC, and PPT files are allowed.");
+      setError("Only PDF, Word and PowerPoint files are allowed.");
       return;
     }
 
@@ -51,8 +58,8 @@ export default function DocumentSelector({
     setError("");
     const selectedFile = e.target.files[0];
     if (selectedFile) {
-      if (!ACCEPTED_TYPES.includes(selectedFile.type)) {
-        setError("Only PDF, DOC, and PPT files are allowed.");
+      if (!isAccepted(selectedFile)) {
+        setError("Only PDF, Word and PowerPoint files are allowed.");
         return;
       }
       if (selectedFile.size > MAX_SIZE_MB * 1024 * 1024) {

@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -34,7 +33,7 @@ const ProfileOverview = () => {
   //   const navigate = useNavigate();
   const [editVerification, setEditVerification] = useState(false);
   const [editPersonal, setEditPersonal] = useState(false);
-  const { user, setUser, login } = useAuth();
+  const { user, login } = useAuth();
   const [open, setOpen] = useState(false);
   const handleClose = () => {
     setOpen(false);
@@ -59,30 +58,27 @@ const ProfileOverview = () => {
   }, [details]);
 
   const handleSave = async () => {
-    setUser(details);
-    let valid = false;
     handleOpen();
-    //console.log(details);
+    try {
+      // Only send what has a value: FormData turns null/undefined into the
+      // strings "null"/"undefined", which the API would save as-is.
+      const formData = new FormData();
+      if (details?.current_level) formData.append("current_level", details.current_level);
+      if (details?.bio != null) formData.append("bio", details.bio);
+      if (image) formData.append("profile_picture", image);
 
-    const formData = new FormData();
-    formData.append("current_level", details.current_level);
-    formData.append("profile_picture", image);
-    formData.append("bio", details.bio);
-    const updateResponse = await UsersUpdate(user?.id, formData);
+      const updateResponse = await UsersUpdate(user?.id, formData);
+      if (updateResponse?.status !== 200) return;
 
-    //console.log(updateResponse);
-    if (updateResponse.status === 200) {
-      valid = true;
-    }
-
-    if (valid) {
+      // Refresh from the server instead of trusting local edits, so a failed
+      // save never leaves stale data in the UI.
       const getUserData = await UsersGetMe();
-      if (getUserData.status === 200) {
+      if (getUserData?.status === 200) {
         login({ user: getUserData.data });
       }
+    } finally {
+      handleClose();
     }
-    handleClose();
-    //console.log("created");
   };
 
   const handleImageChange = (e) => {

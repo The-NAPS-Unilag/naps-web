@@ -20,7 +20,7 @@ export default ForumMenu
 
 export function ForumMenuKids({ title, number }) {
     return (
-        <Link to={`/forums/topic/${title}`}>
+        <Link to={`/forums/topic/${encodeURIComponent(title)}`}>
             <div className="flex justify-between px-4 py-3 text-xs hover:bg-[#E6F0F2] font-GeneralSans-Medium">
                 <p className="text-[#47484B]">{title}</p>
                 <span className="text-[#797B80]">{number}</span>
