@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +15,13 @@ const formatDateForLink = (date) => {
   if (!date || isNaN(date.getTime())) return "";
   return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 };
+
+// Escape text for an iCalendar property value (RFC 5545 section 3.3.11).
+const icsEscape = (value) =>
+  String(value ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/([,;])/g, "\\$1");
 
 // Detect preferred calendar provider from browser/device
 const detectPreferredProvider = () => {
@@ -35,6 +41,9 @@ export default function AddToCalendarDropdown({
   description,
   recurrenceRule = null, // e.g., "FREQ=WEEKLY;COUNT=10"
 }) {
+  title = title || "Event";
+  location = location || "";
+  description = description || "";
   const startObj = new Date(start);
   const endObj = new Date(end);
   const startDate = formatDateForLink(startObj);
@@ -58,25 +67,39 @@ export default function AddToCalendarDropdown({
   )}&in_loc=${encodeURIComponent(location)}`;
 
   const downloadICS = () => {
-    const rruleLine = recurrenceRule ? `RRULE:${recurrenceRule}\n` : "";
-    const icsContent = `BEGIN:VCALENDAR
-VERSION:2.0
-BEGIN:VEVENT
-SUMMARY:${title}
-DTSTART:${startDate}
-DTEND:${endDate}
-LOCATION:${location}
-DESCRIPTION:${description}
-${rruleLine}END:VEVENT
-END:VCALENDAR`;
+    // CRLF line endings, UID and DTSTAMP are required by RFC 5545; strict
+    // clients (Outlook desktop) reject files without them.
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//NAPS//Events//EN",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      `UID:${startDate}-${title.replace(/[^a-z0-9]/gi, "").slice(0, 40)}@naps`,
+      `DTSTAMP:${formatDateForLink(new Date())}`,
+      `SUMMARY:${icsEscape(title)}`,
+      `DTSTART:${startDate}`,
+      `DTEND:${endDate}`,
+      location && `LOCATION:${icsEscape(location)}`,
+      description && `DESCRIPTION:${icsEscape(description)}`,
+      recurrenceRule && `RRULE:${recurrenceRule}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].filter(Boolean);
 
-    const blob = new Blob([icsContent], {
+    const blob = new Blob([lines.join("\r\n") + "\r\n"], {
       type: "text/calendar;charset=utf-8",
     });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `${title.replace(/\s+/g, "_")}.ics`;
+    link.href = url;
+    link.download = `${title.replace(/[^\w-]+/g, "_")}.ics`;
+    // Firefox needs the link in the document; revoking right away can cancel
+    // the download in Safari.
+    document.body.appendChild(link);
     link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // Provider order preference

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import axios from 'axios';
 
 // Mock sweetalert2 and its React wrapper so dialog rendering is a no-op
@@ -197,14 +197,20 @@ describe('User API calls', () => {
       expect(config.headers.Authorization).toBeUndefined();
     });
 
-    it('returns null when the request fails', async () => {
+    it('returns the error response when the request fails', async () => {
       const error = new Error('Network Error');
-      error.response = { data: { message: 'Unauthorized Access' } };
+      error.response = { status: 401, data: { message: 'Unauthorized Access' } };
       axios.get.mockRejectedValueOnce(error);
 
       const result = await UsersGetMe();
 
-      expect(result).toBeUndefined();
+      // Callers check result?.status, so they must get something they can read.
+      expect(result).toEqual(error.response);
+    });
+
+    it('returns null on a network error with no response', async () => {
+      axios.get.mockRejectedValueOnce(new Error('Network Error'));
+      expect(await UsersGetMe()).toBeNull();
     });
   });
 

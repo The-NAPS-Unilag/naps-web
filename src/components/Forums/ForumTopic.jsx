@@ -6,13 +6,14 @@ import ForumTile from "./ForumTile"
 import { GetForums, JoinForum, GetForumThreads, GetMyMemberships } from "../../apiCalls/forums"
 import CircularProgress from "@mui/material/CircularProgress"
 import { Users, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react'
+import { parseServerDate } from '@/lib/dates'
 
 function formatTimeAgo(dateStr) {
     if (!dateStr) return 'Just now'
-    const date = new Date(dateStr)
-    if (Number.isNaN(date.getTime())) return 'Just now'
+    const date = parseServerDate(dateStr)
+    if (!date) return 'Just now'
     const diffMs = Date.now() - date.getTime()
-    const diffSec = Math.floor(diffMs / 1000)
+    const diffSec = Math.max(0, Math.floor(diffMs / 1000))
     if (diffSec < 60) return `${diffSec}s ago`
     const diffMin = Math.floor(diffSec / 60)
     if (diffMin < 60) return `${diffMin}m ago`
@@ -38,7 +39,10 @@ const ForumTopic = () => {
                 const [forumsRes, membershipsRes] = await Promise.all([GetForums(), GetMyMemberships()])
                 if (forumsRes?.data) {
                     const forums = Array.isArray(forumsRes.data) ? forumsRes.data : []
-                    const topicDecoded = decodeURIComponent(topic || '')
+                    // useParams already decodes; decoding again throws on
+                    // names containing "%".
+                    let topicDecoded = topic || ''
+                    try { topicDecoded = decodeURIComponent(topicDecoded) } catch { /* already decoded */ }
                     const found = forums.find(f =>
                         f.name?.toLowerCase().replace(/\s+/g, '-') === topicDecoded.toLowerCase() ||
                         f.name?.toLowerCase() === topicDecoded.toLowerCase() ||

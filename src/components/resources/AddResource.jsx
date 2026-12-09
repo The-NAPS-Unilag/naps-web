@@ -88,10 +88,10 @@ const AddResource = () => {
     formData.append("course_title", form.course_title);
     formData.append("level", form.level);
     if (form.contributors) {
-      formData.append("contributors", form.contributors.split(","));
+      formData.append("contributors", form.contributors.trim());
     }
     if (form.url) {
-      formData.append("url", form.url);
+      formData.append("url", form.url.trim());
     }
 
     try {

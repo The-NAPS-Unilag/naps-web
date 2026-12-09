@@ -8,19 +8,25 @@ import socketService from '../../services/socketService'
 import { useAuth } from "../../context/AuthContext"
 import CircularProgress from "@mui/material/CircularProgress"
 import { Paperclip, X, Send, MessageCircle } from 'lucide-react'
+import { parseServerDate } from '@/lib/dates'
 
 function formatTimeAgo(dateStr) {
     if (!dateStr) return 'Just now'
-    const date = new Date(dateStr)
-    if (Number.isNaN(date.getTime())) return 'Just now'
+    const date = parseServerDate(dateStr)
+    if (!date) return 'Just now'
     const diffMs = Date.now() - date.getTime()
-    const diffSec = Math.floor(diffMs / 1000)
+    const diffSec = Math.max(0, Math.floor(diffMs / 1000))
     if (diffSec < 60) return `${diffSec}s ago`
     const diffMin = Math.floor(diffSec / 60)
     if (diffMin < 60) return `${diffMin}m ago`
     const diffHr = Math.floor(diffMin / 60)
     if (diffHr < 24) return `${diffHr}h ago`
     return `${Math.floor(diffHr / 24)}d ago`
+}
+
+function addMessage(list, message) {
+    if (message?.id != null && list.some(m => m.id === message.id)) return list
+    return [...list, message]
 }
 
 const ForumResponse = () => {
@@ -59,8 +65,8 @@ const ForumResponse = () => {
             if (user?.id) socketService.joinThread(threadId, user.id)
 
             const handleNewMessage = (data) => {
-                if (data.thread_id === threadId) {
-                    setMessages(prev => [...prev, data.message])
+                if (Number(data?.thread_id) === threadId && data.message) {
+                    setMessages(prev => addMessage(prev, data.message))
                 }
             }
             socketService.onNewMessage(handleNewMessage)
@@ -87,7 +93,11 @@ const ForumResponse = () => {
         try {
             const messageData = { content: replyContent }
             if (attachment) messageData.attachment = attachment
-            await SendMessage(threadId, messageData)
+            const response = await SendMessage(threadId, messageData)
+            // Show our own reply right away; the socket event for it is
+            // de-duplicated by id when it arrives.
+            const sent = response?.data?.message_data
+            if (sent) setMessages(prev => addMessage(prev, sent))
             setReplyContent('')
             setAttachment(null)
         } catch (err) {

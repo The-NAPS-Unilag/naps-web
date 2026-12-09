@@ -1,3 +1,23 @@
+# NAPS student app
+
+The website students use: forums, events, resources, mentorship and profiles. It talks to the [naps-api](https://github.com/The-NAPS-Unilag/naps-api) backend.
+
+**New to NAPS?** Start with [HANDOVER.md](HANDOVER.md): how to run all three parts, the settings they need, and how to put them online.
+
+Quick start (needs Node.js 20.19 or newer, and the API running):
+
+```bash
+npm install
+cp .env.example .env    # set VITE_APP_NAPS_URL, e.g. http://127.0.0.1:5001/api
+npm run dev
+```
+
+Other commands: `npm test` (tests), `npm run lint` (code checks), `npm run build` (production build into `dist/`).
+
+The rest of this file is a copy of the API reference, for developers working on the app.
+
+---
+
 # Complete API Documentation
 
 For full route reference, see `docs/API_ROUTES.md`.

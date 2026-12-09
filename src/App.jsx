@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Signup from "./pages/authentication/Signup";
 import Login from "./pages/authentication/Login";
 // import Dashboard from "./pages/Dashboard";
@@ -68,6 +68,9 @@ function App() {
             <Route path="upcoming-events/propose" element={<ProposeEvent />} />
             <Route path="profile-overview" element={<ProfileOverview />} />
           </Route>
+
+          {/* Unknown paths: back to the start page instead of a blank screen */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
     </AuthProvider>

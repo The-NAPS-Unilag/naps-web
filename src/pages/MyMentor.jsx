@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
 import { GetMyMentorships } from "../apiCalls/mentorship";
 import Backdrop from "@mui/material/Backdrop";
 import CircularProgress from "@mui/material/CircularProgress";
 import MentorPlaceholder from "../assets/images/upcomingSmall1.png";
 
 const MyMentor = () => {
-  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [mentorData, setMentorData] = useState(null);
   const [mentorProfile, setMentorProfile] = useState(null);
@@ -91,8 +89,8 @@ const MyMentor = () => {
             No Mentor Assigned Yet
           </h2>
           <p className="text-gray-500 max-w-md">
-            You haven't been assigned a mentor yet. Once your mentorship application 
-            is approved and you're paired with a mentor, their details will appear here.
+            You haven&apos;t been assigned a mentor yet. Once your mentorship application 
+            is approved and you&apos;re paired with a mentor, their details will appear here.
           </p>
         </div>
       </div>

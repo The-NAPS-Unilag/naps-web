@@ -41,40 +41,51 @@ const ResetPassword = () => {
   const location = useLocation();
   const MySwal = withReactContent(Swal);
 
+  // The OTP typed on the verify screen, passed in router state (not the URL).
+  const otp = location.state?.otp;
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const emailParam = params.get("email");
     if (emailParam) {
       setUserEmail(emailParam);
     }
-  }, [location.search]);
+    if (!otp) {
+      // Opened directly or after a refresh: start the reset again.
+      navigate("/forgotPassword", { replace: true });
+    }
+  }, [location.search, otp, navigate]);
 
   const handleReset = async () => {
-    let valid = true;
     if (details.password !== details.confirmPassword) {
       setErrors({ password: "passwords do not match" });
       return;
     }
+    setErrors({ password: "", confirmPassword: "" });
     handleOpen();
 
     const resetResponse = await UsersResetPassword(
-      userEmail,
-      "789900",
+      userEmail.toLowerCase(),
+      otp,
       details.password
     );
     handleClose();
-    //console.log(resetResponse);
-    if (resetResponse.status === 200) {
-      valid = true;
+
+    if (resetResponse?.status === 200) {
       MySwal.fire({
         title: "SUCCESS",
         icon: "success",
         text: resetResponse.data.message
       });
+      navigate("/login");
+      return;
     }
 
-    if (valid) {
-      navigate("/login");
+    if (resetResponse?.status === 400) {
+      // Wrong or expired code: go back and request a new one.
+      navigate(`/verifyAccount?fm=fp&email=${encodeURIComponent(userEmail)}`, {
+        replace: true,
+      });
     }
   };
 

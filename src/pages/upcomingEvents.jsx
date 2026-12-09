@@ -20,6 +20,14 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { GetEvents, GetUserRsvps, RSVPEvent, CancelRSVP } from "../apiCalls/events";
 import { useNavigate } from "react-router-dom";
 import AddToCalendarDropdown from "../components/AddToCalendar";
+import { parseLocalDate, eventStart, isUpcoming, addHours, toLocalIso } from "@/lib/dates";
+
+// Calendar entries: start at the event time, last one hour. (Both used to be
+// the same instant, so calendars created zero-length events.)
+const calendarRange = (event) => {
+  const start = eventStart(event) || new Date();
+  return { start: toLocalIso(start), end: toLocalIso(addHours(start, 1)) };
+};
 
 const UpcomingEvents = () => {
   const navigate = useNavigate();
@@ -36,7 +44,8 @@ const UpcomingEvents = () => {
   const formatDate = (dateStr) => {
     if (!dateStr) return "TBD";
     try {
-      const date = new Date(dateStr);
+      const date = parseLocalDate(dateStr);
+      if (!date) return dateStr;
       return date.toLocaleDateString("en-US", {
         month: "long",
         day: "numeric",
@@ -86,9 +95,10 @@ const UpcomingEvents = () => {
         }
 
         if (eventsResponse?.data) {
-          const events = Array.isArray(eventsResponse.data)
-            ? eventsResponse.data
-            : [];
+          // Only events that haven't started yet, soonest first.
+          const events = (Array.isArray(eventsResponse.data) ? eventsResponse.data : [])
+            .filter((event) => isUpcoming(event))
+            .sort((a, b) => eventStart(a) - eventStart(b));
           const formattedEvents = events.map((event, index) => ({
             id: event.id,
             name: event.name,
@@ -221,8 +231,8 @@ const UpcomingEvents = () => {
             })()}
             <AddToCalendarDropdown
               title={selectedEvent.name}
-              start={selectedEvent.rawDate ? `${selectedEvent.rawDate}T${selectedEvent.rawTime || "00:00:00"}` : new Date().toISOString()}
-              end={selectedEvent.rawDate ? `${selectedEvent.rawDate}T${selectedEvent.rawTime || "01:00:00"}` : new Date().toISOString()}
+              start={calendarRange(selectedEvent).start}
+              end={calendarRange(selectedEvent).end}
               location={selectedEvent.location}
               description={selectedEvent.description}
             />
@@ -380,8 +390,8 @@ const UpcomingEvents = () => {
 
               <AddToCalendarDropdown
                 title={event.name}
-                start={event.rawDate ? `${event.rawDate}T${event.rawTime || "00:00:00"}` : new Date().toISOString()}
-                end={event.rawDate ? `${event.rawDate}T${event.rawTime || "01:00:00"}` : new Date().toISOString()}
+                start={calendarRange(event).start}
+                end={calendarRange(event).end}
                 location={event.location}
                 description={event.description}
               />

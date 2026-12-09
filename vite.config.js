@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: "NAPS",
         short_name: "NAPS",
-        description: "Nigerian Association of Pharmacy Students",
+        description: "NAPS student hub, Department of Psychology",
         theme_color: "#ffffff",
         background_color: "#ffffff",
         display: "standalone",
@@ -36,18 +36,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\/api\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "api-cache",
-              networkTimeoutSeconds: 10,
-              expiration: { maxEntries: 50, maxAgeSeconds: 300 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        // The main bundle is ~1 MB; the default 2 MiB cap is close.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // New deploys take over open tabs right away and old precaches are
+        // removed, so users don't get stuck on a stale build.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+        // Never answer API or socket requests with the cached index.html.
+        navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
+        // API responses are per-user and authenticated, so they are not
+        // cached by the service worker at all.
       },
     }),
   ],

@@ -5,14 +5,12 @@ import "./general-sans.css";
 import App from "./App.jsx";
 import "./apiCalls/axiosSetup";
 
-// Unregister any existing service workers to prevent stale cache issues
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then((registrations) => {
-    for (const registration of registrations) {
-      //console.log("Unregistering service worker:", registration);
-      registration.unregister();
-    }
-  });
+// The PWA service worker is registered by vite-plugin-pwa (registerSW.js)
+// and updates itself on each deploy (autoUpdate + skipWaiting), so it is no
+// longer torn down on every load. Older builds kept per-user API responses in
+// an "api-cache"; remove it so a shared device never shows someone else's data.
+if (typeof caches !== "undefined") {
+  caches.delete("api-cache").catch(() => {});
 }
 
 createRoot(document.getElementById("root")).render(

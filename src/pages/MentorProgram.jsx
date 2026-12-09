@@ -8,6 +8,7 @@ import {
     GetMyMenteeApplication,
 } from '../apiCalls/mentorship';
 import CircularProgress from "@mui/material/CircularProgress";
+import { parseServerDate } from "@/lib/dates";
 
 const STATUS_CONFIG = {
     pending: {
@@ -31,7 +32,7 @@ const ApplicationStatusCard = ({ application, type, onReapply }) => {
     const cfg = STATUS_CONFIG[application.status] ?? STATUS_CONFIG.pending;
     const label = type === 'mentor' ? 'Mentor Application' : 'Mentee Application';
     const submitted = application.created_at
-        ? new Date(application.created_at).toLocaleDateString()
+        ? parseServerDate(application.created_at)?.toLocaleDateString()
         : '—';
 
     return (
@@ -83,7 +84,7 @@ const ApplicationStatusCard = ({ application, type, onReapply }) => {
 
             {application.status === 'pending' && (
                 <p className="text-xs opacity-70">
-                    Your application is being reviewed by the admin team. We'll notify you once a decision has been made.
+                    Your application is being reviewed by the admin team. We&apos;ll notify you once a decision has been made.
                 </p>
             )}
             {application.status === 'approved' && (
@@ -365,7 +366,7 @@ const MentorProgram = () => {
                             <div className="pt-2">
                                 {!mentorApp && !menteeApp && (
                                     <p className="text-center text-gray-500 py-10 text-sm">
-                                        You haven't submitted any applications yet.
+                                        You haven&apos;t submitted any applications yet.
                                     </p>
                                 )}
                                 {mentorApp && (

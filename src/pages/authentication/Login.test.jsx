@@ -24,9 +24,10 @@ vi.mock('../../context/AuthContext', () => ({
 
 vi.mock('../../apiCalls/user', () => ({
   UsersLogin: vi.fn(),
+  UsersLoginMatric: vi.fn(),
 }));
 
-import { UsersLogin } from '../../apiCalls/user';
+import { UsersLogin, UsersLoginMatric } from '../../apiCalls/user';
 
 // --- Helpers ---
 
@@ -45,7 +46,7 @@ describe('Login page', () => {
 
   it('renders the username and password fields', () => {
     renderLogin();
-    expect(screen.getByLabelText(/matric number \/ email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
   });
 
@@ -58,7 +59,7 @@ describe('Login page', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    const usernameInput = screen.getByLabelText(/matric number \/ email/i);
+    const usernameInput = screen.getByLabelText(/email address/i);
     const passwordInput = screen.getByLabelText(/password/i);
     const loginBtn = screen.getByRole('button', { name: /login/i });
 
@@ -75,7 +76,7 @@ describe('Login page', () => {
 
     renderLogin();
 
-    await user.type(screen.getByLabelText(/matric number \/ email/i), 'STUDENT@UNILAG.EDU.NG');
+    await user.type(screen.getByLabelText(/email address/i), 'STUDENT@UNILAG.EDU.NG');
     await user.type(screen.getByLabelText(/password/i), 'mypassword');
     await user.click(screen.getByRole('button', { name: /login/i }));
 
@@ -89,7 +90,7 @@ describe('Login page', () => {
 
     renderLogin();
 
-    await user.type(screen.getByLabelText(/matric number \/ email/i), 'test@example.com');
+    await user.type(screen.getByLabelText(/email address/i), 'test@example.com');
     await user.type(screen.getByLabelText(/password/i), 'password');
     await user.click(screen.getByRole('button', { name: /login/i }));
 
@@ -105,7 +106,7 @@ describe('Login page', () => {
 
     renderLogin();
 
-    await user.type(screen.getByLabelText(/matric number \/ email/i), 'wrong@example.com');
+    await user.type(screen.getByLabelText(/email address/i), 'wrong@example.com');
     await user.type(screen.getByLabelText(/password/i), 'wrongpass');
     await user.click(screen.getByRole('button', { name: /login/i }));
 
@@ -147,5 +148,33 @@ describe('Login page', () => {
   it('renders a forgot password link', () => {
     renderLogin();
     expect(screen.getByText(/forgot password/i)).toBeInTheDocument();
+  });
+
+  it('logs in with a matric number in matric mode', async () => {
+    const user = userEvent.setup();
+    const authData = { user: { id: 2 }, access_token: 'tok' };
+    UsersLoginMatric.mockResolvedValue({ status: 200, data: authData });
+
+    renderLogin();
+    await user.click(screen.getByRole('button', { name: /matric no/i }));
+    await user.type(screen.getByLabelText(/matric number/i), 'SCI/21/22/0001');
+    await user.type(screen.getByLabelText(/password/i), 'pw');
+    await user.click(screen.getByRole('button', { name: /^login$/i }));
+
+    expect(UsersLoginMatric).toHaveBeenCalledWith('SCI/21/22/0001', 'pw');
+    expect(UsersLogin).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockLogin).toHaveBeenCalledWith(authData));
+  });
+
+  it('shows the server message when login fails', async () => {
+    const user = userEvent.setup();
+    UsersLogin.mockResolvedValue({ status: 403, data: { message: 'Please confirm your email first' } });
+
+    renderLogin();
+    await user.type(screen.getByLabelText(/email address/i), 'a@b.c');
+    await user.type(screen.getByLabelText(/password/i), 'pw');
+    await user.click(screen.getByRole('button', { name: /^login$/i }));
+
+    expect(await screen.findByText('Please confirm your email first')).toBeInTheDocument();
   });
 });

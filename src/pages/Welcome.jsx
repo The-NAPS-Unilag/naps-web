@@ -33,13 +33,13 @@ function IOSInstallSheet({ onClose }) {
           <li className="flex items-start gap-3">
             <span className="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-main text-white text-xs flex items-center justify-center font-bold">2</span>
             <span>
-              Scroll down and tap <strong>"Add to Home Screen"</strong>.
+              Scroll down and tap <strong>&ldquo;Add to Home Screen&rdquo;</strong>.
             </span>
           </li>
           <li className="flex items-start gap-3">
             <span className="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-main text-white text-xs flex items-center justify-center font-bold">3</span>
             <span>
-              Tap <strong>"Add"</strong> in the top-right corner.
+              Tap <strong>&ldquo;Add&rdquo;</strong> in the top-right corner.
             </span>
           </li>
         </ol>

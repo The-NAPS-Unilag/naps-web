@@ -1,6 +1,6 @@
 // Check how they write the onchange function to validate input
 
-function MentorInput({ htmlFor, type='text', title, placeholder, className, peerClassName, onChange, value, disabled = false }) {    
+function MentorInput({ htmlFor, type='text', title, placeholder, className, onChange, value, disabled = false }) {    
     return (
         <>
             <label htmlFor={htmlFor} className={`text-sm `}>
@@ -23,7 +23,7 @@ function MentorInput({ htmlFor, type='text', title, placeholder, className, peer
     );
 }
 
-export function MentorTextarea({ htmlFor, title, placeholder, className, peerClassName, onChange, value, disabled = false }) {
+export function MentorTextarea({ htmlFor, title, placeholder, className, onChange, value, disabled = false }) {
     return (
         <>
             <label htmlFor={htmlFor} className={`text-sm`}>

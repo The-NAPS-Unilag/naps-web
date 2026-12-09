@@ -31,7 +31,7 @@ const ForgotPassword = () => {
     handleOpen();
 
     const forgotPasswordResponse = await UsersForgotPassword(
-      details.username.toLowerCase()
+      details.username.trim().toLowerCase()
     );
     handleClose();
     //console.log(forgotPasswordResponse);
@@ -43,7 +43,9 @@ const ForgotPassword = () => {
 
     if (valid) {
       // Proceed with actual login logic here
-      navigate(`/verifyAccount?fm=fp&email=${details.username}`);
+      navigate(
+        `/verifyAccount?fm=fp&email=${encodeURIComponent(details.username.trim().toLowerCase())}`
+      );
     }
   };
   const isFormValid = details.username;

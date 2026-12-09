@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import axios from "axios";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
@@ -198,8 +197,7 @@ const GetMyMentorApplication = async () => {
   try {
     const response = await axios.get(url, { headers: getAuthHeader() });
     return response;
-  } catch (err) {
-    //console.log(err);
+  } catch {
     return { data: { application: null } };
   }
 };
@@ -212,8 +210,7 @@ const GetMyMenteeApplication = async () => {
   try {
     const response = await axios.get(url, { headers: getAuthHeader() });
     return response;
-  } catch (err) {
-    //console.log(err);
+  } catch {
     return { data: { application: null } };
   }
 };
